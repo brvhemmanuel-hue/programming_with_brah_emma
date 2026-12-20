@@ -32,5 +32,5 @@ app.use('/api/blob-upload', blobRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', publicRoutes);
 app.use('/api', (_q, s) => s.status(404).json({ error: 'Not found' }));
-app.use((err, _q, res, _n) => { console.error(err); res.status(500).json({ error: 'Server error' }); });
+app.use((err, _q, res, _n) => { console.error(err); res.status(500).json({ error: 'Server error', code: String(err.code || err.name || 'unknown').slice(0, 60) }); });
 export default app;

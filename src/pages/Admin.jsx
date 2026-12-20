@@ -11,7 +11,36 @@ function Pick({ label, accept, onDone }) {
   };
   return (<label>{label}<input type="file" accept={accept} onChange={go} />
     {p !== null && p < 100 && <div className="meter"><div style={{ width: p + '%' }} /></div>}
-    {name && <small>✔ {name} uploaded</small>}</label>);
+    {name && <small>✔ {name} uploaded. Remember to save.</small>}</label>);
+}
+
+const ytLink = (id) => (id ? `https://youtu.be/${id}` : '');
+
+function LessonRow({ x, reload }) {
+  const [edit, setEdit] = useState(false); const [f, setF] = useState(null); const [n, setN] = useState(0); const [busy, setBusy] = useState(false);
+  const start = () => { setF({ title: x.title, position: x.position, youtubeUrl: ytLink(x.youtubeId), resourceUrl: x.resourceUrl || '', resourceName: x.resourceName || '' }); setEdit(true); };
+  const save = async () => {
+    if (!f.title.trim()) return alert('Lesson title is required');
+    setBusy(true);
+    try { await api('/admin/lessons/' + x.id, { method: 'PUT', body: f }); setEdit(false); await reload(); } catch (e) { alert(e.message); }
+    setBusy(false);
+  };
+  const del = async () => { if (confirm('Delete this lesson?')) { try { await api('/admin/lessons/' + x.id, { method: 'DELETE' }); await reload(); } catch (e) { alert(e.message); } } };
+  if (!edit) return (
+    <li>{x.title} {x.youtubeId ? '🎬' : '⚠ no video'} {x.resourceUrl && '📎'}
+      <button className="link ok" onClick={start}>edit</button>
+      <button className="link" onClick={del}>delete</button></li>);
+  return (
+    <li><div className="sub editbox">
+      <label>Lesson title<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+      <label>Order (1 shows first)<input type="number" min="1" value={f.position} onChange={(e) => setF({ ...f, position: e.target.value })} /></label>
+      <label>YouTube link (leave empty for no video)<input value={f.youtubeUrl} onChange={(e) => setF({ ...f, youtubeUrl: e.target.value })} /></label>
+      <div>Material: {f.resourceUrl ? <><b>{f.resourceName || 'file attached'}</b> <button type="button" className="link" onClick={() => setF({ ...f, resourceUrl: '', resourceName: '' })}>remove</button></> : <span className="mute">none</span>}</div>
+      <Pick key={n} label="Upload or replace material (PDF / PPT / Word)" accept=".pdf,.ppt,.pptx,.doc,.docx"
+        onDone={(r, file) => { setF((s) => ({ ...s, resourceUrl: r.url, resourceName: file.name })); setN(n + 1); }} />
+      <div><button className="btn sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save changes'}</button>{' '}
+        <button className="btn sm ghost" onClick={() => setEdit(false)}>Cancel</button></div>
+    </div></li>);
 }
 
 function Lessons({ course, reload }) {
@@ -26,16 +55,8 @@ function Lessons({ course, reload }) {
     } catch (e) { alert(e.message); }
     setBusy(false);
   };
-  const changeLink = async (x) => {
-    const u = prompt('Paste the YouTube link for this lesson', ''); if (u === null) return;
-    try { await api('/admin/lessons/' + x.id, { method: 'PUT', body: { youtubeUrl: u } }); await reload(); } catch (e) { alert(e.message); }
-  };
-  const del = async (x) => { if (confirm('Delete this lesson?')) { await api('/admin/lessons/' + x.id, { method: 'DELETE' }); await reload(); } };
   return (<div className="sub">
-    <ol>{course.lessons.map((x) => (
-      <li key={x.id}>{x.title} {x.youtubeId ? '🎬' : '⚠ no video'} {x.resourceUrl && '📎'}
-        <button className="link ok" onClick={() => changeLink(x)}>change link</button>
-        <button className="link" onClick={() => del(x)}>delete</button></li>))}</ol>
+    <ol>{course.lessons.map((x) => <LessonRow key={x.id + ':' + x.title + ':' + x.position} x={x} reload={reload} />)}</ol>
     <h4>Add a lesson</h4>
     <input placeholder="Lesson title" value={l.title} onChange={(e) => setL({ ...l, title: e.target.value })} />
     <input type="number" min="1" value={l.position} onChange={(e) => setL({ ...l, position: e.target.value })} title="Order" />
@@ -46,10 +67,45 @@ function Lessons({ course, reload }) {
   </div>);
 }
 
+function CourseItem({ c, reload }) {
+  const [open, setOpen] = useState(false); const [edit, setEdit] = useState(false);
+  const [f, setF] = useState(null); const [n, setN] = useState(0); const [busy, setBusy] = useState(false);
+  const start = () => { setF({ title: c.title, description: c.description, thumbnailUrl: c.thumbnailUrl || '' }); setEdit(true); };
+  const save = async () => {
+    if (!f.title.trim()) return alert('Course title is required');
+    setBusy(true);
+    try { await api('/admin/courses/' + c.id, { method: 'PUT', body: f }); setEdit(false); await reload(); } catch (e) { alert(e.message); }
+    setBusy(false);
+  };
+  const toggle = async () => { try { await api('/admin/courses/' + c.id, { method: 'PUT', body: { published: !c.published } }); await reload(); } catch (e) { alert(e.message); } };
+  const del = async () => { if (confirm('Delete this course and all its lessons?')) { try { await api('/admin/courses/' + c.id, { method: 'DELETE' }); await reload(); } catch (e) { alert(e.message); } } };
+  return (
+    <div className="card">
+      <div className="foot"><h3>{c.title} <small>{c.published ? '🟢 live' : '⚪ hidden'}</small></h3>
+        <span>
+          <button className="btn sm ghost" onClick={edit ? () => setEdit(false) : start}>{edit ? 'Close edit' : 'Edit'}</button>{' '}
+          <button className="btn sm ghost" onClick={toggle}>{c.published ? 'Hide' : 'Show'}</button>{' '}
+          <button className="btn sm ghost" onClick={() => setOpen(!open)}>Lessons ({c.lessons.length})</button>{' '}
+          <button className="btn sm ghost" onClick={del}>Delete</button>
+        </span></div>
+      {edit && f && (
+        <div className="sub editbox">
+          <label>Course title<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
+          <label>Description<textarea value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
+          {f.thumbnailUrl ? <div><img src={f.thumbnailUrl} alt="" className="thumb" style={{ maxWidth: 240 }} />
+            <button type="button" className="link" onClick={() => setF({ ...f, thumbnailUrl: '' })}>remove picture</button></div> : <span className="mute">No thumbnail picture</span>}
+          <Pick key={n} label="Upload or replace thumbnail picture" accept="image/*" onDone={(r) => { setF((s) => ({ ...s, thumbnailUrl: r.url })); setN(n + 1); }} />
+          <div><button className="btn sm" disabled={busy} onClick={save}>{busy ? 'Saving…' : 'Save changes'}</button>{' '}
+            <button className="btn sm ghost" onClick={() => setEdit(false)}>Cancel</button></div>
+        </div>)}
+      {open && <Lessons course={c} reload={reload} />}
+    </div>);
+}
+
 const blankCourse = { title: '', description: '', published: true, thumbnailUrl: '' };
 export default function Admin() {
   const [courses, setCourses] = useState([]); const [stats, setStats] = useState(null); const [err, setErr] = useState('');
-  const [f, setF] = useState(blankCourse); const [open, setOpen] = useState(null); const [n, setN] = useState(0);
+  const [f, setF] = useState(blankCourse); const [n, setN] = useState(0);
   const reload = async () => {
     try { const [c, s] = await Promise.all([api('/admin/courses'), api('/admin/stats')]); setCourses(c.courses); setStats(s); setErr(''); }
     catch (e) { setErr(e.message); }
@@ -59,11 +115,6 @@ export default function Admin() {
     e.preventDefault();
     try { await api('/admin/courses', { method: 'POST', body: f }); setF(blankCourse); setN(n + 1); await reload(); } catch (x) { alert(x.message); }
   };
-  const toggle = async (c) => {
-    try { await api('/admin/courses/' + c.id, { method: 'PUT', body: { title: c.title, description: c.description, thumbnailUrl: c.thumbnailUrl, published: !c.published } }); await reload(); }
-    catch (x) { alert(x.message); }
-  };
-  const del = async (c) => { if (confirm('Delete this course and all its lessons?')) { await api('/admin/courses/' + c.id, { method: 'DELETE' }); await reload(); } };
   return (<>
     <h1>Manage content</h1>
     {err && <p className="err">{err}</p>}
@@ -78,15 +129,6 @@ export default function Admin() {
     </form>
     <h2>Your courses</h2>
     {courses.length === 0 && <p className="mute">No courses yet. Create your first one above.</p>}
-    {courses.map((c) => (
-      <div className="card" key={c.id}>
-        <div className="foot"><h3>{c.title} <small>{c.published ? '🟢 live' : '⚪ hidden'}</small></h3>
-          <span>
-            <button className="btn sm ghost" onClick={() => toggle(c)}>{c.published ? 'Hide' : 'Show'}</button>{' '}
-            <button className="btn sm ghost" onClick={() => setOpen(open === c.id ? null : c.id)}>Lessons ({c.lessons.length})</button>{' '}
-            <button className="btn sm ghost" onClick={() => del(c)}>Delete</button>
-          </span></div>
-        {open === c.id && <Lessons course={c} reload={reload} />}
-      </div>))}
+    {courses.map((c) => <CourseItem key={c.id} c={c} reload={reload} />)}
   </>);
 }

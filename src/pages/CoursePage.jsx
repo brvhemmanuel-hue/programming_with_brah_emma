@@ -17,13 +17,13 @@ export default function CoursePage() {
   const keepAwake = async () => { try { if (!wake.current) wake.current = await navigator.wakeLock?.request('screen'); } catch {} };
   useEffect(() => () => { try { wake.current?.release?.(); } catch {} }, []);
   const pick = (l) => { setCur(l); keepAwake(); };
-  if (err) return <><p className="err">{err}</p><Link to="/courses">← All courses</Link></>;
+  if (err) return <><p className="err">{err}</p><Link to="/courses">← All course tutorials</Link></>;
   if (!course) return <p>Loading…</p>;
   const files = course.lessons.filter((l) => l.resourceUrl);
   return (<>
-    <Link to="/courses" className="mute">← All courses</Link>
+    <Link to="/courses" className="mute">← All course tutorials</Link>
     <h1>{course.title}</h1><p className="mute">{course.description}</p>
-    {course.lessons.length === 0 ? <p className="mute">Lessons are coming soon.</p> :
+    {course.lessons.length === 0 ? <p className="mute">Video tutorials are coming soon.</p> :
     <div className="learn">
       <div className="player">
         {cur?.youtubeId
@@ -37,7 +37,7 @@ export default function CoursePage() {
         <ol className="lessons">{course.lessons.map((l) => (
           <li key={l.id} className={cur?.id === l.id ? 'on' : ''}>
             <button onClick={() => pick(l)}>{l.youtubeId ? '▶' : '📄'} {l.title}{l.resourceUrl && ' 📎'}</button></li>))}</ol>
-        {files.length > 0 && <div className="card"><h3>Materials</h3>
+        {files.length > 0 && <div className="card"><h3>Course materials</h3>
           {files.map((l) => <p key={l.id}><a href={l.resourceUrl} target="_blank" rel="noopener noreferrer">⬇ {l.resourceName || l.title}</a></p>)}</div>}
       </div>
     </div>}

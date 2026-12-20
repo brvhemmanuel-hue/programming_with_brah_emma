@@ -46,7 +46,7 @@ function PublicArea() {
     <>
       <header className="top"><div className="wrap bar">
         <Link to="/" className="brand"><img src="/icons/icon-192.png" alt="" /><span>Programming with Brah Emma</span></Link>
-        <nav className="links"><NavLink to="/courses">Courses</NavLink></nav>
+        <nav className="links"><NavLink to="/courses">Tutorials</NavLink></nav>
         <InstallBanner compact />
       </div></header>
       <main className="wrap page">
@@ -60,7 +60,7 @@ function PublicArea() {
       <footer className="sitefoot">© 2026 Programming with Brah Emma · <Link to="/admin">Admin</Link></footer>
       <nav className="bottom">
         <NavLink to="/" end>🏠<span>Home</span></NavLink>
-        <NavLink to="/courses">📚<span>Courses</span></NavLink>
+        <NavLink to="/courses">📚<span>Tutorials</span></NavLink>
       </nav>
     </>
   );

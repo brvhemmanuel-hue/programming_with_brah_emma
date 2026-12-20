@@ -151,7 +151,7 @@ Visitors do **not** need an account. Only you (the admin) log in, on a separate 
 2. **Log in as admin:** go to `https://YOUR-SITE.vercel.app/admin/login` and use `admin111@gmail.com` and `Admin123`. The admin panel is a separate page from the public website.
 3. **Create a course:** fill in the title and description, optionally upload a thumbnail, keep **Show on the website now** ticked, and click **Create course**.
 4. **Add a lesson:** click **Lessons** on the course, type a title, paste the link of an **Unlisted** YouTube video, optionally upload a PDF/PPT/Word material, and click **Save lesson**.
-5. **Check as a visitor:** open the website in a private/incognito window (or on your phone). Click **Courses**, open the course, and play the lesson. No login is needed.
+5. **Check as a visitor:** open the website in a private/incognito window (or on your phone). Click **Browse course tutorials**, open a course, play a video and download a material. No login is needed.
 6. **Phone test:** open the site on your phone. On Android in Chrome, tap **Install**. On iPhone in Safari, tap **Share**, then **Add to Home Screen**.
 
 If you used an older version of the site before, open it once in a private/incognito window, or clear the site data in your browser, so the browser does not keep showing an old copy.

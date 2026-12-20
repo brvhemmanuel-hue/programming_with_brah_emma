@@ -30,7 +30,14 @@ r.post('/courses', ah(async (req, res) => {
   let slug = slugify(d.title); if (await prisma.course.findUnique({ where: { slug } })) slug += '-' + Date.now().toString(36);
   res.json({ course: await prisma.course.create({ data: { ...d, slug } }) });
 }));
-r.put('/courses/:id', ah(async (req, res) => res.json({ course: await prisma.course.update({ where: { id: req.params.id }, data: courseData(req.body) }) })));
+r.put('/courses/:id', ah(async (req, res) => {
+  const b = req.body || {}, data = {};
+  if (b.title !== undefined) { const t = String(b.title).trim(); if (!t) return res.status(400).json({ error: 'Title is required' }); data.title = t; }
+  if (b.description !== undefined) data.description = String(b.description).trim();
+  if (b.thumbnailUrl !== undefined) data.thumbnailUrl = b.thumbnailUrl || null;
+  if (b.published !== undefined) data.published = !!b.published;
+  res.json({ course: await prisma.course.update({ where: { id: req.params.id }, data }) });
+}));
 r.delete('/courses/:id', ah(async (req, res) => { await prisma.course.delete({ where: { id: req.params.id } }); res.json({ ok: true }); }));
 r.post('/courses/:id/lessons', ah(async (req, res) => {
   const d = lessonData(req.body); if (!d.title) return res.status(400).json({ error: 'Title required' });
@@ -39,9 +46,10 @@ r.post('/courses/:id/lessons', ah(async (req, res) => {
 }));
 r.put('/lessons/:id', ah(async (req, res) => {
   const b = req.body || {}, data = {};
-  if (b.title !== undefined) data.title = String(b.title).trim();
+  if (b.title !== undefined) { data.title = String(b.title).trim(); if (!data.title) return res.status(400).json({ error: 'Title is required' }); }
   if (b.position !== undefined) data.position = Number(b.position) || 1;
   if (b.isFreePreview !== undefined) data.isFreePreview = !!b.isFreePreview;
+  if (b.resourceUrl !== undefined) { data.resourceUrl = b.resourceUrl || null; data.resourceName = b.resourceUrl ? (b.resourceName || null) : null; }
   if (b.youtubeUrl !== undefined) {
     const id = ytId(b.youtubeUrl);
     if (b.youtubeUrl && !id) return res.status(400).json({ error: 'That is not a valid YouTube link' });

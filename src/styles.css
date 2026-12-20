@@ -46,3 +46,4 @@ input,textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);borde
 .sitefoot{text-align:center;color:var(--mute);font-size:14px;padding:18px 18px 90px}.sitefoot a{color:var(--pri)}
 .player h3{margin:12px 0 8px}.lessons li.on button{border-color:var(--pri)}
 @media(min-width:821px){.sitefoot{padding-bottom:24px}}
+.editbox{background:var(--soft);border-radius:14px;padding:14px;margin:8px 0}

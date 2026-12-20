@@ -11,7 +11,7 @@ export default function Home() {
       <div><span className="tag">Learn programming the clear way</span>
         <h1>Learn to code with <span>Brah Emma</span></h1>
         <p>Step-by-step video courses, practice and quick references from an IT educator and software engineer.</p>
-        <div className="cta"><Link className="btn" to="/courses">Browse courses</Link><a className="btn o" href="#featured">Featured courses</a></div></div>
+        <div className="cta"><Link className="btn" to="/courses">Browse course tutorials</Link><a className="btn o" href="#featured">Featured tutorials</a></div></div>
       <div className="me"><img src="/icons/me.jpg" alt="Brah Emma" /><b>Brah Emma</b><small>IT Educator &amp; Software Engineer</small></div>
     </section>
     <section className="cards3">
@@ -22,7 +22,7 @@ export default function Home() {
       <div className="card"><h2>Quick References</h2><p className="mute">Find answers fast.</p>
         {rows([['#', 'Syntax guides'], ['▤', 'Cheatsheets'], ['✔', 'Best practices'], ['▦', 'Common patterns']])}</div>
     </section>
-    <h2 id="featured">Featured courses</h2>
-    <div className="grid">{courses.length ? courses.map((c) => <CourseCard key={c.id} c={c} />) : <p className="mute">Courses will appear here soon.</p>}</div>
+    <h2 id="featured">Featured course tutorials</h2>
+    <div className="grid">{courses.length ? courses.map((c) => <CourseCard key={c.id} c={c} />) : <p className="mute">Course tutorials will appear here soon.</p>}</div>
   </>);
 }

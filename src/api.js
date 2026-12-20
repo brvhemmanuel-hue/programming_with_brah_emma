@@ -2,7 +2,7 @@ export async function api(path, { method = 'GET', body } = {}) {
   const r = await fetch('/api' + path, { method, credentials: 'same-origin',
     headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  if (!r.ok) throw new Error((d.error || 'Something went wrong') + (d.code ? ` [${d.code}]` : ''));
   return d;
 }
 // Direct browser -> Vercel Blob upload with progress (never goes through the API).
