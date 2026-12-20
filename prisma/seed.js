@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { PrismaClient } from '@prisma/client';
+import prismaPkg from '@prisma/client';
+const { PrismaClient } = prismaPkg;
 const prisma = new PrismaClient();
 const email = process.env.ADMIN_EMAIL, pw = process.env.ADMIN_PASSWORD;
 if (!email || !pw) throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD');

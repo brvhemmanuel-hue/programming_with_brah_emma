@@ -24,7 +24,7 @@ Plans and limits can change, so check each company's pricing page.
 
 1. Unzip `programming-with-brah-emma.zip`. You will get a folder called `brahemma`.
 2. Open it. You should see `package.json`, `vercel.json`, `index.html`, and folders called `src`, `server`, `api`, `prisma`, `public`.
-3. Have these files from the download ready: `neon-database.sql` and `create-admin.sql`.
+3. Open the `database` folder inside it. It holds the three SQL files you need: `neon-database.sql`, `create-admin.sql` and `migrate-latest.sql` (the last one is only for older setups).
 4. Make a note-taking file (Notepad) to paste the secret values you will collect. **Never share these publicly.**
 
 ---
@@ -72,15 +72,15 @@ git push -u origin main
 
 ### 2.2 Create the tables
 1. In Neon, open **SQL Editor** from the left menu.
-2. Open `neon-database.sql` from your download in Notepad, copy **everything**, paste it into the SQL Editor and click **Run**.
+2. Open `database/neon-database.sql` from the project folder in Notepad, copy **everything**, paste it into the SQL Editor and click **Run**.
 3. You should see a success message. Run it **only once**.
-4. Next, open `create-admin.sql`, copy everything, paste it into the SQL Editor and click **Run**. This creates your admin login:
+4. Next, open `database/create-admin.sql`, copy everything, paste it into the SQL Editor and click **Run**. This creates your admin login:
    - Email: `admin111@gmail.com`
    - Password: `Admin123`
 
-**Checkpoint:** Open **Tables** in Neon. You should see `User`, `Course`, `Lesson`, `Enrollment`, `Progress`. In the SQL Editor, run `SELECT email, role FROM "User";` and confirm your admin row shows `ADMIN`.
+**Checkpoint:** Open **Tables** in Neon. You should see `User`, `Course`, `Lesson` (plus `Enrollment` and `Progress`, which the site no longer uses). In the SQL Editor, run `SELECT email, role FROM "User";` and confirm your admin row shows `ADMIN`.
 
-> **Already ran an older version of the database file?** Run `migrate-latest.sql` once instead. It is safe to run twice.
+> **Already ran an older version of the database file?** Run `database/migrate-latest.sql` once instead. It is safe to run twice.
 
 ### 2.3 Copy the two connection strings
 1. On your project dashboard click **Connect**.
@@ -145,15 +145,16 @@ This is for course thumbnails and PDF/PPT files. Videos use YouTube, not Blob.
 
 ## Step 5. Test everything
 
-Open your site and tick each item:
+Visitors do **not** need an account. Only you (the admin) log in, on a separate page.
 
-1. **Log in as admin:** click **Log in**, use `admin111@gmail.com` and `Admin123`. You should see an **Admin** link.
-2. **Create a course:** Admin → New course. Fill the title and description, upload a thumbnail, tick **Publish now**, and click **Create course**.
-3. **Add a lesson:** click **Lessons** on the course, type a title, paste the YouTube link of an **Unlisted** video, and click **Save lesson**. You can also upload a PDF here.
-4. **Check as a student:** log out. Click **Create account**, register with a different email, open the course, click **Enroll for free**, and play the lesson.
-5. **Phone test:** open the site on your phone. On Android in Chrome, tap **Install**. On iPhone in Safari, tap **Share**, then **Add to Home Screen**.
+1. **Check the database connection first:** open `https://YOUR-SITE.vercel.app/api/health`. You should see `"ok":true,"database":"connected"`. If you see `"ok":false`, see Troubleshooting (it tells you what is wrong).
+2. **Log in as admin:** go to `https://YOUR-SITE.vercel.app/admin/login` and use `admin111@gmail.com` and `Admin123`. The admin panel is a separate page from the public website.
+3. **Create a course:** fill in the title and description, optionally upload a thumbnail, keep **Show on the website now** ticked, and click **Create course**.
+4. **Add a lesson:** click **Lessons** on the course, type a title, paste the link of an **Unlisted** YouTube video, optionally upload a PDF/PPT/Word material, and click **Save lesson**.
+5. **Check as a visitor:** open the website in a private/incognito window (or on your phone). Click **Courses**, open the course, and play the lesson. No login is needed.
+6. **Phone test:** open the site on your phone. On Android in Chrome, tap **Install**. On iPhone in Safari, tap **Share**, then **Add to Home Screen**.
 
-If something fails, see Troubleshooting below.
+If you used an older version of the site before, open it once in a private/incognito window, or clear the site data in your browser, so the browser does not keep showing an old copy.
 
 ---
 
@@ -168,7 +169,7 @@ If something fails, see Troubleshooting below.
 `Admin123` is easy to guess. Before sharing the site publicly, ask Claude for a new `create-admin.sql` with a strong password, then run it in the Neon SQL Editor. (There is no change-password page yet.)
 
 ### Share the link
-Send students the web address. Tell them to create an account, pick a course and tap **Enroll for free**.
+Send the web address to your students. They open it, pick a course and start watching. No account is needed. Keep `/admin/login` for yourself.
 
 ---
 
@@ -185,11 +186,12 @@ Send students the web address. Tell them to create an account, pick a course and
 | Problem | What to check |
 |---|---|
 | **Build failed on Vercel** | Open the failed deployment and read the red error. Most often `package.json` is not at the top of the repository (see Step 1.3). |
-| **Site loads, but login or courses show "Server error"** | Vercel → project → **Logs** (or the deployment → **Functions**). Look for the error. Usually a wrong or missing `DATABASE_URL` or `JWT_SECRET`. After fixing a variable, **Redeploy**. |
+| **"Server error" on Courses or login** | Open `/api/health` on your site. It shows the real cause (for example a wrong database address or password). Then check `DATABASE_URL` and `JWT_SECRET` in Vercel, and **Redeploy** after any change. |
 | **"Can't reach database server"** | Re-copy the Neon strings. Remove `&channel_binding=require`. Make sure DATABASE_URL has `-pooler` in the host. |
-| **"relation User does not exist"** | The tables were not created. Run `neon-database.sql` in the Neon SQL Editor. |
-| **Admin login says "Wrong email or password"** | Run `create-admin.sql` again in Neon. It resets the password. |
+| **"relation User does not exist"** | The tables were not created. Run `database/neon-database.sql` in the Neon SQL Editor. |
+| **Admin login says "Wrong email or password"** | Run `database/create-admin.sql` again in Neon. It resets the password. |
 | **Slow first load after a quiet period** | Normal on free plans. The free database can go to sleep and takes a few seconds to wake. |
+| **Blank page, or an old version keeps showing** | Open the site in a private/incognito window, or clear the site data in your browser (Chrome: padlock icon → Site settings → Clear data). The app caches itself and an old copy can linger after an update. |
 | **Page not found when refreshing a page** | Make sure `vercel.json` was uploaded to GitHub at the top level. |
 | **Upload of thumbnail or PDF fails** | Confirm the Blob store is connected (Step 4), you redeployed, you are logged in as admin, and the file is under 100 MB. |
 | **YouTube video does not show** | The link must be a YouTube video link. In YouTube Studio, set the video to **Unlisted** or **Public** (not Private), and make sure **Allow embedding** is on. |
@@ -209,9 +211,9 @@ Send students the web address. Tell them to create an account, pick a course and
 ## Quick checklist
 
 - [ ] Project uploaded to GitHub, `package.json` at the top level
-- [ ] Neon project created; `neon-database.sql` and `create-admin.sql` run
+- [ ] Neon project created; `database/neon-database.sql` and `database/create-admin.sql` run
 - [ ] Pooled and direct connection strings cleaned and saved
 - [ ] Vercel project imported; DATABASE_URL, DIRECT_URL, JWT_SECRET added; deployed
 - [ ] Blob store created (Public), connected, project redeployed
-- [ ] Logged in as admin; course, lesson and YouTube video tested as a student
+- [ ] `/api/health` shows connected; logged in at `/admin/login`; course and YouTube lesson tested as a visitor in a private window
 - [ ] Admin password changed to a strong one

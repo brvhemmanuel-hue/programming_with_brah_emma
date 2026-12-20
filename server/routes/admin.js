@@ -21,9 +21,8 @@ const lessonData = (b) => ({ title: b.title?.trim(), position: Number(b.position
   youtubeId: ytId(b.youtubeUrl), resourceUrl: b.resourceUrl || null, resourceName: b.resourceName || null });
 
 r.get('/stats', ah(async (_q, res) => {
-  const [students, courses, enrollments] = await Promise.all([
-    prisma.user.count({ where: { role: 'STUDENT' } }), prisma.course.count(), prisma.enrollment.count()]);
-  res.json({ students, courses, enrollments });
+  const [courses, lessons] = await Promise.all([prisma.course.count(), prisma.lesson.count()]);
+  res.json({ courses, lessons });
 }));
 r.get('/courses', ah(async (_q, res) => res.json({ courses: await prisma.course.findMany({ orderBy: { createdAt: 'desc' }, include: { lessons: { orderBy: { position: 'asc' } } } }) })));
 r.post('/courses', ah(async (req, res) => {
